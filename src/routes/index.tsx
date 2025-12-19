@@ -35,6 +35,8 @@ import { eq } from 'drizzle-orm'
 import { startTransition, useState } from 'react'
 import { LocalCountButton } from '@/components/local-count-button'
 
+type Todo = typeof todos.$inferSelect
+
 const serverLoader = createServerFn({ method: 'GET' }).handler(() => {
   return db.query.todos.findMany()
 })
@@ -78,16 +80,7 @@ function App() {
   )
 }
 
-function TodoListTable({
-  todos,
-}: {
-  todos: Array<{
-    id: string
-    name: string
-    isComplete: boolean
-    createdAt: Date
-  }>
-}) {
+function TodoListTable({ todos }: { todos: Todo[] }) {
   if (todos.length === 0) {
     return (
       <Empty className="border border-dashed">
@@ -151,17 +144,7 @@ const toggleFn = createServerFn({ method: 'POST' })
       .where(eq(todos.id, data.id))
   })
 
-function TodoTableRow({
-  createdAt,
-  id,
-  isComplete,
-  name,
-}: {
-  id: string
-  name: string
-  isComplete: boolean
-  createdAt: Date
-}) {
+function TodoTableRow({ createdAt, id, isComplete, name }: Todo) {
   const deleteFnServer = useServerFn(deleteFn)
   const toggleFnServer = useServerFn(toggleFn)
   const [isCurrentComplete, setIsCurrentComplete] = useState(isComplete)

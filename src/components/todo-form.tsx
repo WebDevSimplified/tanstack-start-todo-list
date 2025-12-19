@@ -10,6 +10,8 @@ import { todos } from '@/db/schema'
 import { redirect } from '@tanstack/react-router'
 import { eq } from 'drizzle-orm'
 
+type Todo = typeof todos.$inferSelect
+
 const addTodo = createServerFn({ method: 'POST' })
   .inputValidator(z.object({ name: z.string().min(1) }))
   .handler(async ({ data }) => {
@@ -29,10 +31,7 @@ const updateTodo = createServerFn({ method: 'POST' })
 export function TodoForm({
   todo,
 }: {
-  todo?: {
-    name: string
-    id: string
-  }
+  todo?: Pick<Todo, 'id' | 'name'>
 }) {
   const nameRef = useRef<HTMLInputElement>(null)
   const [isLoading, setIsLoading] = useState(false)
